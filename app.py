@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from telebot import types
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+from flask import Flask, request  # <--- التعديل: إضافة Flask
 
 # --- Configuration ---
 BOT_TOKEN = '8403487819:AAGXtTYPfDWoSChmjndw1Vp4RqYMiXGrkUI'
@@ -22,6 +23,22 @@ WEB_URL = "https://devil.kesug.com/MyBOT.php"
 
 # --- Initialize Bot ---
 bot = telebot.TeleBot(BOT_TOKEN, threaded=True, num_threads=40)
+
+# ------------------ Webhook Setup for Railway ------------------
+# <--- التعديل: إعداد Flask و Webhook
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    return "البوت شغال!"
+
+@app.route(f'/{BOT_TOKEN}', methods=['POST'])
+def webhook():
+    json_str = request.get_data().decode('UTF-8')
+    update = telebot.types.Update.de_json(json_str)
+    bot.process_new_updates([update])
+    return 'OK', 200
+# --------------------------------------------------------------
 
 # --- Database Management ---
 def load_db():
@@ -221,7 +238,7 @@ def get_start_keyboard():
 
 def get_languages_keyboard():
     markup = types.InlineKeyboardMarkup(row_width=2)
-    priority = ['Python', 'Python 2.8', 'JavaScript', 'CoffeeScript', 'Java', 'C++', 'C#', 'PHP', 'Ruby', 'Go', 'Swift', 'Kotlin', 'TypeScript', 'C', 'Objective-C', 'Objective-C++', 'Dart', 'Rust', 'Haskell', 'Elixir', 'Elm', 'Scala', 'Groovy', 'Perl', 'Lua', 'Shell', 'Bash', 'PowerShell', 'R', 'MATLAB', 'VBA', 'Fortran', 'COBOL', 'Assembly', 'Scratch', 'Visual Basic', 'F#', 'OCaml', 'Crystal', 'Nim', 'Zig', 'Solidity', 'V', 'Hack', 'Haxe', 'GDScript', 'Julia', 'Tcl', 'Ada', 'Awk', 'ABAP', 'Apex', 'Smalltalk', 'PostScript', 'Prolog', 'Scheme', 'Lisp', 'Common Lisp', 'Racket', 'Squirrel', 'Red', 'Ring', 'ReasonML', 'ReScript', 'Fish', 'Batchfile', 'Vala', 'WebAssembly', 'GAMS', 'Modula-2', 'Chapel', 'Io', 'LiveScript', 'OpenCL', 'Oz', 'Pawn', 'PureScript', 'Q#', 'RPG', 'SAS', 'Seed7', 'Simula', 'Verilog', 'VHDL', 'Wolfram', 'Xtend', 'Zsh', 'Gherkin', 'AutoHotkey', 'AutoIt', 'Clojure', 'Erlang', 'Fantom', 'Forth', 'Icon', 'J', 'JSL', 'LabVIEW', 'Ladder Logic', 'Logo', 'MQL4', 'MQL5', 'Natural', 'OpenEdge', 'Pascal', 'PostgreSQL', 'Rexx', 'SPARQL', 'SQL', 'Turing', 'XQuery', 'YAML', 'ActionScript', 'Agda', 'Alloy', 'Ampl', 'ANTLR', 'ApacheConf', 'AppleScript', 'Arc', 'Arduino', 'AsciiDoc', 'ASP.NET', 'AspectJ', 'Augeas', 'Avenue', 'Ballerina', 'Befunge', 'Bison', 'BitBake', 'Blade', 'BlitzBasic', 'Brightscript', 'Bro', 'C-ObjDump', 'C2hs', "Cap'n Proto", 'CartoCSS', 'Ceylon', 'Charity', 'ChucK', 'Cirru', 'Clarion', 'Clean', 'Click', 'CLIPS', 'CMake', 'ColdFusion', 'Cool', 'Coq', 'Creole', 'Csound', 'CSS', 'CSV', 'Cuda', 'Cycript', 'Cython', 'D', 'Darcs Patch', 'Diff', 'DIGITAL Command Language', 'DM', 'Docker', 'Dogescript', 'DTrace', 'Dylan', 'E', 'EBNF', 'ECL', 'Eiffel', 'EJS', 'EQ', 'Factor', 'Fancy', 'Fgl', 'FLUX', 'Formatted', 'FreeMarker', 'G-Code', 'Genshi', 'Gentoo Ebuild', 'GLSL', 'Gnuplot', 'Golo', 'Gosu', 'Grace', 'GraphQL', 'Graphviz', 'Haml', 'Handlebars', 'Harbour', 'HCL', 'HLSL', 'HTML', 'Hy', 'HyPhy', 'IDL', 'Idris', 'Inform 7', 'Inno Setup', 'Ioke', 'Isabelle', 'JFlex', 'JSON', 'JSX', 'Kaitai Struct', 'KiCad', 'Kit', 'KRL', 'Lasso', 'Latte', 'Lean', 'Less', 'Lex', 'LFE', 'Lighttpd', 'LilyPond', 'Limbo', 'Liquid', 'LLVM', 'Logos', 'Logtalk', 'LookML', 'LoomScript', 'LSL', 'M', 'M4', 'Makefile', 'Mako', 'Markdown', 'Marko', 'Mask', 'Max', 'MediaWiki', 'Mercury', 'Meson', 'Metal', 'MiniD', 'Mirah', 'Modelica', 'Module Management System', 'Monkey', 'Moocode', 'MoonScript', 'MTML', 'mupad', 'Myghty', 'NCL', 'Nearley', 'Nemerle', 'NetLinx', 'NetLogo', 'Nextflow', 'Nginx', 'Nit', 'Nix', 'NSIS', 'Nu', 'NumPy', 'ObjDump', 'Omgrofl', 'Opa', 'Opal', 'OpenRC', 'OpenSCAD', 'Org', 'Ox', 'Oxygene', 'P4', 'Pan', 'Papyrus', 'Parrot', 'Pep8', 'Pic', 'Pickle', 'PicoLisp', 'PigLatin', 'Pike', 'PLpgSQL', 'PLSQL', 'PogoScript', 'Pony', 'POV-Ray', 'Processing', 'Propeller Spin', 'Puppet', 'Pure Data', 'PureBasic', 'Python console', 'QMake', 'QML', 'Quake', 'RDoc', 'REALbasic', 'Reason', 'Rebol', 'RenderScript', 'RobotFramework', 'Roff', 'Rouge', 'RPC', 'RPM Spec', 'RUNOFF', 'Sage', 'SaltStack', 'Sass', 'Scaml', 'SCSS', 'Sed', 'Self', 'ShaderLab', 'Singularity', 'Slash', 'Slice', 'Slim', 'Smali', 'Smarty', 'SMT', 'SourcePawn', 'SQF', 'SQLPL', 'STON', 'Stylus', 'SuperCollider', 'SVG', 'SystemVerilog', 'Tads', 'Tea', 'Terra', 'TeX', 'Textile', 'Thrift', 'TI Program', 'TLA', 'TOML', 'TXL', 'Unified Parallel C', 'Uno', 'UnrealScript', 'UrWeb', 'VCL', 'Vim script', 'Volt', 'Vue', 'Wavefront Material', 'Wavefront Object', 'WebIDL', 'Windows Registry', 'X BitMap', 'X Font Directory', 'X PixMap', 'X10', 'xBase', 'XC', 'XML', 'Xojo', 'XPages', 'XProc', 'XSD', 'XSLT', 'Yacc', 'Zephir']
+    priority = ['Python', 'Python 2.8', 'JavaScript', 'CoffeeScript', 'Java', 'C++', 'C#', 'PHP', 'Ruby', 'Go', 'Swift', 'Kotlin', 'TypeScript', 'C', 'Objective-C', 'Objective-C++', 'Dart', 'Rust', 'Haskell', 'Elixir', 'Elm', 'Scala', 'Groovy', 'Perl', 'Lua', 'Shell', 'Bash', 'PowerShell', 'R', 'MATLAB', 'VBA', 'Fortran', 'COBOL', 'Assembly', 'Scratch', 'Visual Basic', 'F#', 'OCaml', 'Crystal', 'Nim', 'Zig', 'Solidity', 'V', 'Hack', 'Haxe', 'GDScript', 'Julia', 'Tcl', 'Ada', 'Awk', 'ABAP', 'Apex', 'Smalltalk', 'PostScript', 'Prolog', 'Scheme', 'Lisp', 'Common Lisp', 'Racket', 'Squirrel', 'Red', 'Ring', 'ReasonML', 'ReScript', 'Fish', 'Batchfile', 'Vala', 'WebAssembly', 'GAMS', 'GAMS', 'Modula-2', 'Chapel', 'Io', 'LiveScript', 'OpenCL', 'Oz', 'Pawn', 'PureScript', 'Q#', 'RPG', 'SAS', 'Seed7', 'Simula', 'Verilog', 'VHDL', 'Wolfram', 'Xtend', 'Zsh', 'Gherkin', 'AutoHotkey', 'AutoIt', 'Clojure', 'Erlang', 'Fantom', 'Forth', 'Icon', 'J', 'JSL', 'LabVIEW', 'Ladder Logic', 'Logo', 'MQL4', 'MQL5', 'Natural', 'OpenEdge', 'Pascal', 'PostgreSQL', 'Rexx', 'SPARQL', 'SQL', 'Turing', 'XQuery', 'YAML', 'ActionScript', 'Agda', 'Alloy', 'Ampl', 'ANTLR', 'ApacheConf', 'AppleScript', 'Arc', 'Arduino', 'AsciiDoc', 'ASP.NET', 'AspectJ', 'Augeas', 'Avenue', 'Ballerina', 'Befunge', 'Bison', 'BitBake', 'Blade', 'BlitzBasic', 'Brightscript', 'Bro', 'C-ObjDump', 'C2hs', "Cap'n Proto", 'CartoCSS', 'Ceylon', 'Charity', 'ChucK', 'Cirru', 'Clarion', 'Clean', 'Click', 'CLIPS', 'CMake', 'ColdFusion', 'Cool', 'Coq', 'Creole', 'Csound', 'CSS', 'CSV', 'Cuda', 'Cycript', 'Cython', 'D', 'Darcs Patch', 'Diff', 'DIGITAL Command Language', 'DM', 'Docker', 'Dogescript', 'DTrace', 'Dylan', 'E', 'EBNF', 'ECL', 'Eiffel', 'EJS', 'EQ', 'Factor', 'Fancy', 'Fgl', 'FLUX', 'Formatted', 'FreeMarker', 'G-Code', 'Genshi', 'Gentoo Ebuild', 'GLSL', 'Gnuplot', 'Golo', 'Gosu', 'Grace', 'GraphQL', 'Graphviz', 'Haml', 'Handlebars', 'Harbour', 'HCL', 'HLSL', 'HTML', 'Hy', 'HyPhy', 'IDL', 'Idris', 'Inform 7', 'Inno Setup', 'Ioke', 'Isabelle', 'JFlex', 'JSON', 'JSX', 'Kaitai Struct', 'KiCad', 'Kit', 'KRL', 'Lasso', 'Latte', 'Lean', 'Less', 'Lex', 'LFE', 'Lighttpd', 'LilyPond', 'Limbo', 'Liquid', 'LLVM', 'Logos', 'Logtalk', 'LookML', 'LoomScript', 'LSL', 'M', 'M4', 'Makefile', 'Mako', 'Markdown', 'Marko', 'Mask', 'Max', 'MediaWiki', 'Mercury', 'Meson', 'Metal', 'MiniD', 'Mirah', 'Modelica', 'Module Management System', 'Monkey', 'Moocode', 'MoonScript', 'MTML', 'mupad', 'Myghty', 'NCL', 'Nearley', 'Nemerle', 'NetLinx', 'NetLogo', 'Nextflow', 'Nginx', 'Nit', 'Nix', 'NSIS', 'Nu', 'NumPy', 'ObjDump', 'Omgrofl', 'Opa', 'Opal', 'OpenRC', 'OpenSCAD', 'Org', 'Ox', 'Oxygene', 'P4', 'Pan', 'Papyrus', 'Parrot', 'Pep8', 'Pic', 'Pickle', 'PicoLisp', 'PigLatin', 'Pike', 'PLpgSQL', 'PLSQL', 'PogoScript', 'Pony', 'POV-Ray', 'Processing', 'Propeller Spin', 'Puppet', 'Pure Data', 'PureBasic', 'Python console', 'QMake', 'QML', 'Quake', 'RDoc', 'REALbasic', 'Reason', 'Rebol', 'RenderScript', 'RobotFramework', 'Roff', 'Rouge', 'RPC', 'RPM Spec', 'RUNOFF', 'Sage', 'SaltStack', 'Sass', 'Scaml', 'SCSS', 'Sed', 'Self', 'ShaderLab', 'Singularity', 'Slash', 'Slice', 'Slim', 'Smali', 'Smarty', 'SMT', 'SourcePawn', 'SQF', 'SQLPL', 'STON', 'Stylus', 'SuperCollider', 'SVG', 'SystemVerilog', 'Tads', 'Tea', 'Terra', 'TeX', 'Textile', 'Thrift', 'TI Program', 'TLA', 'TOML', 'TXL', 'Unified Parallel C', 'Uno', 'UnrealScript', 'UrWeb', 'VCL', 'Vim script', 'Volt', 'Vue', 'Wavefront Material', 'Wavefront Object', 'WebIDL', 'Windows Registry', 'X BitMap', 'X Font Directory', 'X PixMap', 'X10', 'xBase', 'XC', 'XML', 'Xojo', 'XPages', 'XProc', 'XSD', 'XSLT', 'Yacc', 'Zephir']
     others = sorted([l for l in EXTENSIONS.keys() if l not in priority])
     all_langs = priority + others
     
@@ -691,6 +708,23 @@ def handle_instructions(message):
     except Exception as e: 
         bot.edit_message_text(f"⚠️ <b>System Error:</b> Please try again later.", chat_id, status_msg.message_id)
 
+# <--- التعديل: تشغيل البوت على Railway بدلاً من polling
 if __name__ == "__main__":
     print("أشتغل البوت، روح جربه. | Bot Is Working Go To Test.")
-    bot.infinity_polling()
+    # حذف الويبhook القديم (إن وجد)
+    bot.remove_webhook()
+    time.sleep(1)
+    
+    # تعيين الويبhook الجديد
+    RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', None)
+    if RAILWAY_URL:
+        webhook_url = f"https://{RAILWAY_URL}/{BOT_TOKEN}"
+    else:
+        # للتشغيل المحلي - غير الرابط لرابط تطبيقك الفعلي
+        webhook_url = f"https://your-app-name.up.railway.app/{BOT_TOKEN}"
+    
+    bot.set_webhook(url=webhook_url)
+    print(f"Webhook set to: {webhook_url}")
+    
+    # تشغيل Flask بدلاً من polling
+    app.run(host="0.0.0.0", port=int(os.environ.get('PORT', 5000)))
